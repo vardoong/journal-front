@@ -21,10 +21,10 @@ features/member/
 ```
 
 ## 🎨 색상 컨셉
-- <span style="display:inline-block;width:12px;height:12px;background:#222831;border:1px solid #666;border-radius:3px;"></span> `#222831`
-- <span style="display:inline-block;width:12px;height:12px;background:#393E46;border:1px solid #666;border-radius:3px;"></span> `#393E46`
-- <span style="display:inline-block;width:12px;height:12px;background:#00ADB5;border:1px solid #666;border-radius:3px;"></span> `#00ADB5`
-- <span style="display:inline-block;width:12px;height:12px;background:#EEEEEE;border:1px solid #666;border-radius:3px;"></span> `#EEEEEE`
+- <img alt="#222831" src="./docs/colors/222831.svg" width="12" height="12" /> `#222831`
+- <img alt="#393E46" src="./docs/colors/393E46.svg" width="12" height="12" /> `#393E46`
+- <img alt="#00ADB5" src="./docs/colors/00ADB5.svg" width="12" height="12" /> `#00ADB5`
+- <img alt="#EEEEEE" src="./docs/colors/EEEEEE.svg" width="12" height="12" /> `#EEEEEE`
 ---
 
 # React + TypeScript + Vite
