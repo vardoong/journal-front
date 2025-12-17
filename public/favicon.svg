@@ -1,0 +1,26 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 32 32"
+  fill="none"
+>
+  <!-- background -->
+  <rect width="32" height="32" rx="6" fill="#E0F2FE"/>
+
+  <!-- notebook -->
+  <rect x="7" y="6" width="14" height="20" rx="2" fill="#60A5FA"/>
+  <rect x="7" y="6" width="3" height="20" rx="2" fill="#3B82F6"/>
+
+  <!-- pages -->
+  <rect x="8.5" y="23" width="11" height="2.5" rx="1" fill="#F8FAFC"/>
+
+  <!-- label -->
+  <rect x="11" y="11" width="7" height="4" rx="1" fill="#E0F2FE"/>
+
+  <!-- bookmark -->
+  <path d="M14 6h3v5l-1.5-1-1.5 1V6z" fill="#FACC15"/>
+
+  <!-- pencil -->
+  <rect x="20.5" y="10" width="2.5" height="12" rx="1" fill="#FBBF24"/>
+  <rect x="20.5" y="10" width="2.5" height="3" fill="#F472B6"/>
+  <polygon points="20.5,22 23,22 21.75,25" fill="#9CA3AF"/>
+</svg>
