@@ -20,6 +20,11 @@ features/member/
   components/
 ```
 
+## 🎨 색상 컨셉
+- <span style="display:inline-block;width:12px;height:12px;background:#222831;border:1px solid #666;border-radius:3px;"></span> `#222831`
+- <span style="display:inline-block;width:12px;height:12px;background:#393E46;border:1px solid #666;border-radius:3px;"></span> `#393E46`
+- <span style="display:inline-block;width:12px;height:12px;background:#00ADB5;border:1px solid #666;border-radius:3px;"></span> `#00ADB5`
+- <span style="display:inline-block;width:12px;height:12px;background:#EEEEEE;border:1px solid #666;border-radius:3px;"></span> `#EEEEEE`
 ---
 
 # React + TypeScript + Vite

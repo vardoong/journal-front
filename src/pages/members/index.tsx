@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { http, unwrapApiData } from "@/api/http";
+import { Card, PrimaryButton, SecondaryButton, Select, TextInput, UI } from "@/app/layouts/AppLayout";
 
 function formatMobileNo(value?: string): string | undefined {
   if (!value) return undefined;
@@ -144,41 +145,43 @@ export default function MembersPage() {
         {isFetching && <span style={{ fontSize: 12 }}>(refreshing...)</span>}
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          updateParams({ page: 1, q: input.trim() });
-        }}
-        style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}
-      >
-        <input
-          placeholder="검색 (email/name)"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          style={{ width: 280 }}
-        />
-        <button type="submit">Search</button>
-        <button
-          type="button"
-          onClick={() => {
-            setInput("");
-            updateParams({ page: 1, q: "" });
+      <Card style={{ marginBottom: 12 }}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            updateParams({ page: 1, q: input.trim() });
           }}
+          style={{ display: "flex", gap: 8, alignItems: "center" }}
         >
-          Clear
-        </button>
+          <TextInput
+            placeholder="검색 (email/name)"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            style={{ width: 280 }}
+          />
+          <PrimaryButton type="submit">Search</PrimaryButton>
+          <SecondaryButton
+            type="button"
+            onClick={() => {
+              setInput("");
+              updateParams({ page: 1, q: "" });
+            }}
+          >
+            Clear
+          </SecondaryButton>
 
-        <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
-          <span style={{ fontSize: 12 }}>Size</span>
-          <select value={size} onChange={(e) => updateParams({ page: 1, size: Number(e.target.value) })}>
-            {[10, 20, 50, 100].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </div>
-      </form>
+          <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
+            <span style={{ fontSize: 12 }}>Size</span>
+            <Select value={size} onChange={(e) => updateParams({ page: 1, size: Number(e.target.value) })}>
+              {[10, 20, 50, 100].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </form>
+      </Card>
 
       {isLoading && <div>Loading...</div>}
 
@@ -196,29 +199,36 @@ export default function MembersPage() {
             total: {totalCount} / page: {page} / pages: {totalPages}
           </div>
 
-          <div style={{ overflow: "auto", border: "1px solid #e5e7eb", borderRadius: 8 }}>
+          <div
+            style={{
+              overflow: "auto",
+              border: `1px solid ${UI.colors.surface}`,
+              borderRadius: 12,
+              backgroundColor: UI.colors.bg,
+            }}
+          >
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
-                <tr style={{ textAlign: "left", borderBottom: "1px solid #e5e7eb" }}>
-                  <th style={{ padding: 10, width: 80 }}>ID</th>
-                  <th style={{ padding: 10 }}>Email</th>
-                  <th style={{ padding: 10 }}>Name</th>
-                  <th style={{ padding: 10 }}>Nickname</th>
-                  <th style={{ padding: 10 }}>MobileNo</th>
-                  <th style={{ padding: 10 }}>Roles</th>
-                  <th style={{ padding: 10, width: 180 }}>Created</th>
+                <tr style={{ textAlign: "left", borderBottom: `1px solid ${UI.colors.bg}`, backgroundColor: UI.colors.surface }}>
+                  <th style={{ padding: 10, width: 80, color: UI.colors.text }}>ID</th>
+                  <th style={{ padding: 10, color: UI.colors.text }}>Email</th>
+                  <th style={{ padding: 10, color: UI.colors.text }}>Name</th>
+                  <th style={{ padding: 10, color: UI.colors.text }}>Nickname</th>
+                  <th style={{ padding: 10, color: UI.colors.text }}>MobileNo</th>
+                  <th style={{ padding: 10, color: UI.colors.text }}>Roles</th>
+                  <th style={{ padding: 10, width: 180, color: UI.colors.text }}>Created</th>
                 </tr>
               </thead>
               <tbody>
                 {items.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ padding: 12 }}>
+                    <td colSpan={7} style={{ padding: 12 }}>
                       No data
                     </td>
                   </tr>
                 ) : (
                   items.map((m) => (
-                    <tr key={m.id} style={{ borderBottom: "1px solid #f3f4f6" }}>
+                    <tr key={m.id} style={{ borderBottom: "1px solid #393E46" }}>
                       <td style={{ padding: 10 }}>{m.id}</td>
                       <td style={{ padding: 10 }}>{m.email}</td>
                       <td style={{ padding: 10 }}>{m.name ?? "-"}</td>
@@ -234,16 +244,16 @@ export default function MembersPage() {
           </div>
 
           <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
-            <button type="button" disabled={page <= 1} onClick={() => updateParams({ page: page - 1 })}>
+            <SecondaryButton type="button" disabled={page <= 1} onClick={() => updateParams({ page: page - 1 })}>
               Prev
-            </button>
-            <button type="button" disabled={!hasNext} onClick={() => updateParams({ page: page + 1 })}>
+            </SecondaryButton>
+            <PrimaryButton type="button" disabled={!hasNext} onClick={() => updateParams({ page: page + 1 })}>
               Next
-            </button>
+            </PrimaryButton>
 
             <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
               <span style={{ fontSize: 12 }}>Go</span>
-              <input
+              <TextInput
                 type="number"
                 min={1}
                 max={totalPages}
