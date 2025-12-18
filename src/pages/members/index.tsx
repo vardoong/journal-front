@@ -5,6 +5,8 @@ import { http, unwrapApiData } from "@/api/http";
 import { theme } from "@/ui/theme";
 import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
 import { formatMobileNo, formatYmd } from "@/utils/format";
+import type { PageEnvelope } from "@/api/types/pagination";
+import { isPageMeta } from "@/api/guards/pagination";
 
 type MemberListItem = {
   id: number;
@@ -16,44 +18,12 @@ type MemberListItem = {
   createdAt?: string;
 };
 
-type PageMeta = {
-  page: number;
-  size: number;
-  totalCount: number;
-  totalPages: number;
-  hasNext: boolean;
-};
-
-type MembersListData = {
-  items: MemberListItem[];
-  pageMeta: PageMeta;
-};
-
-type PageResult<T> = {
-  items: T[];
-  page: number; // 1-based
-  size: number;
-  totalCount: number;
-  totalPages: number;
-  hasNext: boolean;
-};
+type MembersListData = PageEnvelope<MemberListItem>;
 
 function isMemberListItem(x: unknown): x is MemberListItem {
   if (!x || typeof x !== "object") return false;
   const o = x as Record<string, unknown>;
-  return typeof o.id === "number" && typeof o.email === "string";
-}
-
-function isPageMeta(x: unknown): x is PageMeta {
-  if (!x || typeof x !== "object") return false;
-  const o = x as Record<string, unknown>;
-  return (
-    typeof o.page === "number" &&
-    typeof o.size === "number" &&
-    typeof o.totalCount === "number" &&
-    typeof o.totalPages === "number" &&
-    typeof o.hasNext === "boolean"
-  );
+  return typeof o.id === "number" && typeof o.email === "string" && typeof o.name === "string";
 }
 
 function isMembersListData(x: unknown): x is MembersListData {
@@ -65,20 +35,12 @@ function isMembersListData(x: unknown): x is MembersListData {
 }
 
 async function fetchMembers(params: { page: number; size: number; q: string }) {
-  // NOTE: 백엔드 엔드포인트/파라미터 명이 다르면 여기만 바꾸면 됨.
   // 예: GET /v1/admin/members?page=1&size=20&q=...
   const res = await http.get("/v1/admin/members", {
     params: { page: params.page, size: params.size, q: params.q || undefined },
   });
-  const data = unwrapApiData(res.data, isMembersListData);
-  return {
-    items: data.items,
-    page: data.pageMeta.page,
-    size: data.pageMeta.size,
-    totalCount: data.pageMeta.totalCount,
-    totalPages: data.pageMeta.totalPages,
-    hasNext: data.pageMeta.hasNext,
-  } satisfies PageResult<MemberListItem>;
+
+  return unwrapApiData(res.data, isMembersListData);
 }
 
 export default function MembersPage() {
@@ -100,9 +62,11 @@ export default function MembersPage() {
   });
 
   const items = data?.items ?? [];
-  const totalCount = data?.totalCount ?? 0;
-  const totalPages = data?.totalPages ?? 1;
-  const hasNext = data?.hasNext ?? false;
+  const meta = data?.pageMeta;
+
+  const totalCount = meta?.totalCount ?? 0;
+  const totalPages = meta?.totalPages ?? 1;
+  const hasNext = meta?.hasNext ?? false;
 
   function updateParams(next: Partial<{ page: number; size: number; q: string }>) {
     const nextPage = next.page ?? page;
@@ -170,14 +134,14 @@ export default function MembersPage() {
         <div style={{ whiteSpace: "pre-wrap" }}>
           Error: {String((error as Error)?.message ?? error)}
           {"\n"}
-          (백엔드 응답 포맷/엔드포인트가 다르면 fetchMembers()의 URL/params, isPageResult를 맞춰줘야 함)
+          (백엔드 응답 포맷/엔드포인트가 다르면 fetchMembers()의 URL/params, isMembersListData를 맞춰줘야 함)
         </div>
       )}
 
       {!isLoading && !isError && (
         <>
           <div style={{ fontSize: 12, marginBottom: 8 }}>
-            total: {totalCount} / page: {page} / pages: {totalPages}
+            total: {totalCount} / page: {meta?.page ?? page} / pages: {totalPages}
           </div>
 
           <div
@@ -190,7 +154,13 @@ export default function MembersPage() {
           >
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
-                <tr style={{ textAlign: "left", borderBottom: `1px solid ${theme.colors.bg}`, backgroundColor: theme.colors.surface }}>
+                <tr
+                  style={{
+                    textAlign: "left",
+                    borderBottom: `1px solid ${theme.colors.bg}`,
+                    backgroundColor: theme.colors.surface,
+                  }}
+                >
                   <th style={{ padding: 10, width: 80, color: theme.colors.text }}>ID</th>
                   <th style={{ padding: 10, color: theme.colors.text }}>Email</th>
                   <th style={{ padding: 10, color: theme.colors.text }}>Name</th>
@@ -209,10 +179,10 @@ export default function MembersPage() {
                   </tr>
                 ) : (
                   items.map((m) => (
-                    <tr key={m.id} style={{ borderBottom: "1px solid #393E46" }}>
+                    <tr key={m.id} style={{ borderBottom: `1px solid ${theme.colors.surface}` }}>
                       <td style={{ padding: 10 }}>{m.id}</td>
                       <td style={{ padding: 10 }}>{m.email}</td>
-                      <td style={{ padding: 10 }}>{m.name ?? "-"}</td>
+                      <td style={{ padding: 10 }}>{m.name}</td>
                       <td style={{ padding: 10 }}>{m.nickname ?? "-"}</td>
                       <td style={{ padding: 10 }}>{formatMobileNo(m.mobileNo) ?? "-"}</td>
                       <td style={{ padding: 10 }}>{m.roleNames?.join(", ") ?? "-"}</td>

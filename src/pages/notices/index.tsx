@@ -4,6 +4,9 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { http, unwrapApiData } from "@/api/http";
 import { theme } from "@/ui/theme";
 import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
+import { formatYmd } from "@/utils/format";
+import type { PageEnvelope } from "@/api/types/pagination";
+import { isPageMeta } from "@/api/guards/pagination";
 
 type NoticeItem = {
   id: number;
@@ -15,35 +18,12 @@ type NoticeItem = {
   createdAt?: string;
 };
 
-type PageMeta = {
-  page: number; // 1-based
-  size: number;
-  totalCount: number;
-  totalPages: number;
-  hasNext: boolean;
-};
-
-type NoticesListData = {
-  items: NoticeItem[];
-  pageMeta: PageMeta;
-};
+type NoticesListData = PageEnvelope<NoticeItem>;
 
 function isNoticeItem(x: unknown): x is NoticeItem {
   if (!x || typeof x !== "object") return false;
   const o = x as Record<string, unknown>;
   return typeof o.id === "number" && typeof o.title === "string";
-}
-
-function isPageMeta(x: unknown): x is PageMeta {
-  if (!x || typeof x !== "object") return false;
-  const o = x as Record<string, unknown>;
-  return (
-    typeof o.page === "number" &&
-    typeof o.size === "number" &&
-    typeof o.totalCount === "number" &&
-    typeof o.totalPages === "number" &&
-    typeof o.hasNext === "boolean"
-  );
 }
 
 function isNoticesListData(x: unknown): x is NoticesListData {
@@ -52,13 +32,6 @@ function isNoticesListData(x: unknown): x is NoticesListData {
   if (!Array.isArray(o.items)) return false;
   if (!isPageMeta(o.pageMeta)) return false;
   return o.items.every(isNoticeItem);
-}
-
-function formatYmd(value?: string): string {
-  if (!value) return "-";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toISOString().slice(0, 10);
 }
 
 async function fetchNotices(params: { page: number; size: number; q: string }) {
@@ -119,7 +92,12 @@ export default function NoticesPage() {
           }}
           style={{ display: "flex", gap: 8, alignItems: "center" }}
         >
-          <TextInput placeholder="검색 (title)" value={input} onChange={(e) => setInput(e.target.value)} style={{ width: 280 }} />
+          <TextInput
+            placeholder="검색 (title)"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            style={{ width: 280 }}
+          />
           <PrimaryButton type="submit">Search</PrimaryButton>
           <SecondaryButton
             type="button"
@@ -172,7 +150,13 @@ export default function NoticesPage() {
           >
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
-                <tr style={{ textAlign: "left", borderBottom: `1px solid ${theme.colors.bg}`, backgroundColor: theme.colors.surface }}>
+                <tr
+                  style={{
+                    textAlign: "left",
+                    borderBottom: `1px solid ${theme.colors.bg}`,
+                    backgroundColor: theme.colors.surface,
+                  }}
+                >
                   <th style={{ padding: 10, width: 80, color: theme.colors.text }}>ID</th>
                   <th style={{ padding: 10, color: theme.colors.text }}>Title</th>
                   <th style={{ padding: 10, width: 90, color: theme.colors.text }}>Pinned</th>
@@ -184,7 +168,7 @@ export default function NoticesPage() {
               <tbody>
                 {items.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ padding: 12 }}>
+                    <td colSpan={6} style={{ padding: 12 }}>
                       No data
                     </td>
                   </tr>
@@ -194,9 +178,11 @@ export default function NoticesPage() {
                       <td style={{ padding: 10 }}>{n.id}</td>
                       <td style={{ padding: 10 }}>{n.title}</td>
                       <td style={{ padding: 10 }}>{n.pinned ? "Y" : "N"}</td>
-                      <td style={{ padding: 10 }}>{formatYmd(n.exposureStartAt)} ~ {formatYmd(n.exposureEndAt)}</td>
+                      <td style={{ padding: 10 }}>
+                        {(formatYmd(n.exposureStartAt) ?? "-")} ~ {(formatYmd(n.exposureEndAt) ?? "-")}
+                      </td>
                       <td style={{ padding: 10 }}>{n.viewCount ?? "-"}</td>
-                      <td style={{ padding: 10 }}>{formatYmd(n.createdAt)}</td>
+                      <td style={{ padding: 10 }}>{formatYmd(n.createdAt) ?? "-"}</td>
                     </tr>
                   ))
                 )}
