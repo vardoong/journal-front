@@ -2,28 +2,9 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { http, unwrapApiData } from "@/api/http";
-import { Card, PrimaryButton, SecondaryButton, Select, TextInput, UI } from "@/app/layouts/AppLayout";
-
-function formatMobileNo(value?: string): string | undefined {
-  if (!value) return undefined;
-  const digits = value.replace(/\D/g, "");
-
-  // 11자리(예: 01012345678)만 3-4-4로 포맷
-  if (digits.length === 11) {
-    return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7, 11)}`;
-  }
-
-  return value;
-}
-
-function formatYmd(value?: string): string | undefined {
-  if (!value) return undefined;
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-
-  // backend가 Z(UTC)로 내려주므로 UTC 기준 YYYY-MM-DD
-  return d.toISOString().slice(0, 10);
-}
+import { theme } from "@/ui/theme";
+import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
+import { formatMobileNo, formatYmd } from "@/utils/format";
 
 type MemberListItem = {
   id: number;
@@ -202,21 +183,21 @@ export default function MembersPage() {
           <div
             style={{
               overflow: "auto",
-              border: `1px solid ${UI.colors.surface}`,
+              border: `1px solid ${theme.colors.surface}`,
               borderRadius: 12,
-              backgroundColor: UI.colors.bg,
+              backgroundColor: theme.colors.bg,
             }}
           >
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
-                <tr style={{ textAlign: "left", borderBottom: `1px solid ${UI.colors.bg}`, backgroundColor: UI.colors.surface }}>
-                  <th style={{ padding: 10, width: 80, color: UI.colors.text }}>ID</th>
-                  <th style={{ padding: 10, color: UI.colors.text }}>Email</th>
-                  <th style={{ padding: 10, color: UI.colors.text }}>Name</th>
-                  <th style={{ padding: 10, color: UI.colors.text }}>Nickname</th>
-                  <th style={{ padding: 10, color: UI.colors.text }}>MobileNo</th>
-                  <th style={{ padding: 10, color: UI.colors.text }}>Roles</th>
-                  <th style={{ padding: 10, width: 180, color: UI.colors.text }}>Created</th>
+                <tr style={{ textAlign: "left", borderBottom: `1px solid ${theme.colors.bg}`, backgroundColor: theme.colors.surface }}>
+                  <th style={{ padding: 10, width: 80, color: theme.colors.text }}>ID</th>
+                  <th style={{ padding: 10, color: theme.colors.text }}>Email</th>
+                  <th style={{ padding: 10, color: theme.colors.text }}>Name</th>
+                  <th style={{ padding: 10, color: theme.colors.text }}>Nickname</th>
+                  <th style={{ padding: 10, color: theme.colors.text }}>MobileNo</th>
+                  <th style={{ padding: 10, color: theme.colors.text }}>Roles</th>
+                  <th style={{ padding: 10, width: 180, color: theme.colors.text }}>Created</th>
                 </tr>
               </thead>
               <tbody>

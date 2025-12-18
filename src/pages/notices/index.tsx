@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { http, unwrapApiData } from "@/api/http";
-import { Card, PrimaryButton, SecondaryButton, TextInput, UI, Select } from "@/app/layouts/AppLayout";
+import { theme } from "@/ui/theme";
+import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
 
 type NoticeItem = {
   id: number;
@@ -164,20 +165,20 @@ export default function NoticesPage() {
           <div
             style={{
               overflow: "auto",
-              border: `1px solid ${UI.colors.surface}`,
+              border: `1px solid ${theme.colors.surface}`,
               borderRadius: 12,
-              backgroundColor: UI.colors.bg,
+              backgroundColor: theme.colors.bg,
             }}
           >
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
-                <tr style={{ textAlign: "left", borderBottom: `1px solid ${UI.colors.bg}`, backgroundColor: UI.colors.surface }}>
-                  <th style={{ padding: 10, width: 80, color: UI.colors.text }}>ID</th>
-                  <th style={{ padding: 10, color: UI.colors.text }}>Title</th>
-                  <th style={{ padding: 10, width: 90, color: UI.colors.text }}>Pinned</th>
-                  <th style={{ padding: 10, width: 200, color: UI.colors.text }}>Exposure</th>
-                  <th style={{ padding: 10, width: 120, color: UI.colors.text }}>Views</th>
-                  <th style={{ padding: 10, width: 140, color: UI.colors.text }}>Created</th>
+                <tr style={{ textAlign: "left", borderBottom: `1px solid ${theme.colors.bg}`, backgroundColor: theme.colors.surface }}>
+                  <th style={{ padding: 10, width: 80, color: theme.colors.text }}>ID</th>
+                  <th style={{ padding: 10, color: theme.colors.text }}>Title</th>
+                  <th style={{ padding: 10, width: 90, color: theme.colors.text }}>Pinned</th>
+                  <th style={{ padding: 10, width: 200, color: theme.colors.text }}>Exposure</th>
+                  <th style={{ padding: 10, width: 120, color: theme.colors.text }}>Views</th>
+                  <th style={{ padding: 10, width: 140, color: theme.colors.text }}>Created</th>
                 </tr>
               </thead>
               <tbody>
@@ -189,7 +190,7 @@ export default function NoticesPage() {
                   </tr>
                 ) : (
                   items.map((n) => (
-                    <tr key={n.id} style={{ borderBottom: `1px solid ${UI.colors.surface}` }}>
+                    <tr key={n.id} style={{ borderBottom: `1px solid ${theme.colors.surface}` }}>
                       <td style={{ padding: 10 }}>{n.id}</td>
                       <td style={{ padding: 10 }}>{n.title}</td>
                       <td style={{ padding: 10 }}>{n.pinned ? "Y" : "N"}</td>

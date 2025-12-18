@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { login } from "@/features/auth/api";
 import { setTokens } from "@/features/auth/token";
-import { Card, PrimaryButton, TextInput, UI } from "@/app/layouts/AppLayout";
+import { theme } from "@/ui/theme";
+import { Card, PrimaryButton, TextInput } from "@/ui/components";
 
 export default function LoginPage() {
   const nav = useNavigate();
@@ -35,8 +36,8 @@ export default function LoginPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: UI.colors.bg,
-        color: UI.colors.text,
+        backgroundColor: theme.colors.bg,
+        color: theme.colors.text,
         padding: 16,
       }}
     >
@@ -66,7 +67,7 @@ export default function LoginPage() {
             </PrimaryButton>
           </form>
 
-          {error && <div style={{ marginTop: 10, color: UI.colors.primary, fontWeight: 700 }}>{error}</div>}
+          {error && <div style={{ marginTop: 10, color: theme.colors.primary, fontWeight: 700 }}>{error}</div>}
         </Card>
 
         <div style={{ marginTop: 10, fontSize: 12, opacity: 0.8 }}>API: {import.meta.env.VITE_API_BASE_URL}</div>
