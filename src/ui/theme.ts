@@ -5,6 +5,7 @@ export const theme = {
     surface: "#393E46",
     primary: "#00ADB5",
     text: "#EEEEEE",
+    muted: "#BDBDBD",
   },
 } as const;
 

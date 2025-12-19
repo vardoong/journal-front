@@ -4,6 +4,7 @@ import HomePage from "@/pages/home";
 import ProtectedRoute from "@/app/routes/ProtectedRoute";
 import AppLayout from "@/app/layouts/AppLayout";
 import MembersPage from "@/pages/members";
+import MemberDetailPage from "@/pages/members/MemberDetailPage";
 import NoticesPage from "@/pages/notices";
 
 export const router = createBrowserRouter([
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: "members", element: <MembersPage /> },
+      { path: "members/:memberId", element: <MemberDetailPage /> },
       { path: "notices", element: <NoticesPage /> },
     ],
   },

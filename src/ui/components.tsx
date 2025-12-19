@@ -1,16 +1,12 @@
-import type { CSSProperties, ReactNode } from "react";
 import { theme } from "@/ui/theme";
 
-export function Card({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+type CardProps = React.HTMLAttributes<HTMLDivElement> & {
+  children: React.ReactNode;
+};
+
+export function Card({ children, style, className }: CardProps) {
   return (
-    <div
-      style={{
-        backgroundColor: theme.colors.surface,
-        borderRadius: 12,
-        padding: 12,
-        ...style,
-      }}
-    >
+    <div className={className} style={style}>
       {children}
     </div>
   );

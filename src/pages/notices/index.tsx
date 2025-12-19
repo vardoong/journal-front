@@ -1,46 +1,11 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { http, unwrapApiData } from "@/api/http";
+import { noticeApi, type NoticesListData } from "@/api/noticeApi";
 import { theme } from "@/ui/theme";
 import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
 import { formatYmd } from "@/utils/format";
-import type { PageEnvelope } from "@/api/types/pagination";
-import { isPageMeta } from "@/api/guards/pagination";
-
-type NoticeItem = {
-  id: number;
-  title: string;
-  pinned?: boolean;
-  viewCount?: number;
-  exposureStartAt?: string;
-  exposureEndAt?: string;
-  createdAt?: string;
-};
-
-type NoticesListData = PageEnvelope<NoticeItem>;
-
-function isNoticeItem(x: unknown): x is NoticeItem {
-  if (!x || typeof x !== "object") return false;
-  const o = x as Record<string, unknown>;
-  return typeof o.id === "number" && typeof o.title === "string";
-}
-
-function isNoticesListData(x: unknown): x is NoticesListData {
-  if (!x || typeof x !== "object") return false;
-  const o = x as Record<string, unknown>;
-  if (!Array.isArray(o.items)) return false;
-  if (!isPageMeta(o.pageMeta)) return false;
-  return o.items.every(isNoticeItem);
-}
-
-async function fetchNotices(params: { page: number; size: number; q: string }) {
-  const res = await http.get("/v1/admin/notices", {
-    params: { page: params.page, size: params.size, q: params.q || undefined },
-  });
-
-  return unwrapApiData(res.data, isNoticesListData);
-}
+import styles from "@/ui/layout/TablePageLayout.module.css";
 
 export default function NoticesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -52,9 +17,9 @@ export default function NoticesPage() {
   const [input, setInput] = useState(q);
   const queryKey = useMemo(() => ["notices", { page, size, q }], [page, size, q]);
 
-  const { data, isLoading, isError, error, isFetching } = useQuery({
+  const { data, isLoading, isError, error, isFetching } = useQuery<NoticesListData>({
     queryKey,
-    queryFn: () => fetchNotices({ page, size, q }),
+    queryFn: () => noticeApi.getList({ page, size, q }),
     placeholderData: keepPreviousData,
     staleTime: 10_000,
   });
@@ -79,24 +44,24 @@ export default function NoticesPage() {
 
   return (
     <div>
-      <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}>
+      <div className={styles.headerRow}>
         <h1 style={{ margin: 0 }}>Notices</h1>
-        {isFetching && <span style={{ fontSize: 12 }}>(refreshing...)</span>}
+        {isFetching && <span className={styles.refreshing}>(refreshing...)</span>}
       </div>
 
-      <Card style={{ marginBottom: 12 }}>
+      <Card className={styles.searchCard}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             updateParams({ page: 1, q: input.trim() });
           }}
-          style={{ display: "flex", gap: 8, alignItems: "center" }}
+          className={styles.searchForm}
         >
           <TextInput
             placeholder="검색 (title)"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            style={{ width: 280 }}
+            className={styles.searchInput}
           />
           <PrimaryButton type="submit">Search</PrimaryButton>
           <SecondaryButton
@@ -109,8 +74,8 @@ export default function NoticesPage() {
             Clear
           </SecondaryButton>
 
-          <div style={{ marginLeft: "auto", display: "flex", gap: 6, alignItems: "center" }}>
-            <span style={{ fontSize: 12 }}>Size</span>
+          <div className={styles.sizeSelector}>
+            <span className={styles.sizeLabel}>Size</span>
             <Select value={size} onChange={(e) => updateParams({ page: 1, size: Number(e.target.value) })}>
               {[10, 20, 50, 100].map((n) => (
                 <option key={n} value={n}>
@@ -129,60 +94,61 @@ export default function NoticesPage() {
           <div style={{ whiteSpace: "pre-wrap" }}>
             Error: {String((error as Error)?.message ?? error)}
             {"\n"}
-            (백엔드 엔드포인트/응답이 다르면 fetchNotices() URL/params, guard를 맞춰줘야 함)
+            (백엔드 엔드포인트/응답이 다르면 noticeApi.getList() 구현이나 응답 타입을 맞춰줘야 함)
           </div>
         </Card>
       )}
 
       {!isLoading && !isError && (
         <>
-          <div style={{ fontSize: 12, marginBottom: 8, opacity: 0.9 }}>
+          <div className={styles.summaryText}>
             total: {meta?.totalCount ?? 0} / page: {page} / pages: {meta?.totalPages ?? 1}
           </div>
 
           <div
+            className={styles.tableWrapper}
             style={{
-              overflow: "auto",
               border: `1px solid ${theme.colors.surface}`,
-              borderRadius: 12,
               backgroundColor: theme.colors.bg,
             }}
           >
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className={styles.table}>
               <thead>
                 <tr
+                  className={styles.tableHeadRow}
                   style={{
-                    textAlign: "left",
                     borderBottom: `1px solid ${theme.colors.bg}`,
                     backgroundColor: theme.colors.surface,
                   }}
                 >
-                  <th style={{ padding: 10, width: 80, color: theme.colors.text }}>ID</th>
-                  <th style={{ padding: 10, color: theme.colors.text }}>Title</th>
-                  <th style={{ padding: 10, width: 90, color: theme.colors.text }}>Pinned</th>
-                  <th style={{ padding: 10, width: 200, color: theme.colors.text }}>Exposure</th>
-                  <th style={{ padding: 10, width: 120, color: theme.colors.text }}>Views</th>
-                  <th style={{ padding: 10, width: 140, color: theme.colors.text }}>Created</th>
+                  <th className={styles.cellId}>ID</th>
+                  <th className={styles.cellDefault}>Title</th>
+                  <th className={styles.cellDefault}>Pinned</th>
+                  <th className={styles.cellDefault}>Exposure</th>
+                  <th className={styles.cellDefault}>Views</th>
+                  <th className={styles.cellCreated}>Created</th>
                 </tr>
               </thead>
               <tbody>
                 {items.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} style={{ padding: 12 }}>
-                      No data
-                    </td>
+                  <tr className={styles.emptyRow}>
+                    <td colSpan={6}>No data</td>
                   </tr>
                 ) : (
                   items.map((n) => (
-                    <tr key={n.id} style={{ borderBottom: `1px solid ${theme.colors.surface}` }}>
-                      <td style={{ padding: 10 }}>{n.id}</td>
-                      <td style={{ padding: 10 }}>{n.title}</td>
-                      <td style={{ padding: 10 }}>{n.pinned ? "Y" : "N"}</td>
-                      <td style={{ padding: 10 }}>
+                    <tr 
+                      key={n.id} 
+                      className={styles.dataRow}
+                      style={{ borderBottom: `1px solid ${theme.colors.surface}` }}
+                    >
+                      <td className={styles.cellId}>{n.id}</td>
+                      <td className={styles.cellDefault}>{n.title}</td>
+                      <td className={styles.cellDefault}>{n.pinned ? "Y" : "N"}</td>
+                      <td className={styles.cellDefault}>
                         {(formatYmd(n.exposureStartAt) ?? "-")} ~ {(formatYmd(n.exposureEndAt) ?? "-")}
                       </td>
-                      <td style={{ padding: 10 }}>{n.viewCount ?? "-"}</td>
-                      <td style={{ padding: 10 }}>{formatYmd(n.createdAt) ?? "-"}</td>
+                      <td className={styles.cellDefault}>{n.viewCount ?? "-"}</td>
+                      <td className={styles.cellDefault}>{formatYmd(n.createdAt) ?? "-"}</td>
                     </tr>
                   ))
                 )}
@@ -190,7 +156,7 @@ export default function NoticesPage() {
             </table>
           </div>
 
-          <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
+          <div className={styles.pagination}>
             <SecondaryButton type="button" disabled={page <= 1} onClick={() => updateParams({ page: page - 1 })}>
               Prev
             </SecondaryButton>
