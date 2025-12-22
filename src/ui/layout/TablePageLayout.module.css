@@ -107,8 +107,10 @@
 }
 
 .rowLink {
-  color: inherit;
+  color: var(--color-primary);
   text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .rowLink:hover {
