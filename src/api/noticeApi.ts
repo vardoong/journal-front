@@ -42,6 +42,14 @@ export const noticeApi = {
     return unwrapApiData(res.data, isNoticesListData);
   },
 
-  // 나중에 상세 API 필요하면 이렇게 추가:
-  // async getDetail(id: number): Promise<NoticeDetail> { ... }
+    async create(payload: {
+      title: string;
+      content: string;
+      pinned?: boolean;
+      exposureStartAt: string;
+      exposureEndAt?: string | null;
+    }) {
+    const res = await http.post(API.NOTICES.list, payload);
+    return res.data;
+  },
 };

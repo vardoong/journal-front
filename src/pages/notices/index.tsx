@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { noticeApi, type NoticesListData } from "@/api/noticeApi";
 import { theme } from "@/ui/theme";
+import { AccentButton } from "@/ui/components";
 import { ListSearchBar } from "@/ui/list/ListSearchBar";
 import { ListPagination } from "@/ui/list/ListPagination";
 import { ListSummary } from "@/ui/list/ListSummary";
@@ -12,6 +14,12 @@ import { useListSearchParams } from "@/hooks/useListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
 
 export default function NoticesPage() {
+  const navigate = useNavigate();
+
+  const handleCreate = () => {
+    navigate("/notices/new");
+  };
+
   const { page, size, q, updateParams } = useListSearchParams();
 
   const [input, setInput] = useState(q);
@@ -33,7 +41,18 @@ export default function NoticesPage() {
 
   return (
     <div>
-      <ListHeader title="Notices" isFetching={isFetching} />
+      <ListHeader
+        title="Notices"
+        subtitle="공지사항"
+        isFetching={isFetching}
+        rightSlot={
+          <>
+            <AccentButton type="button" onClick={handleCreate}>
+              New Notice
+            </AccentButton>
+          </>
+        }
+      />
 
       <ListSearchBar
         keyword={input}
