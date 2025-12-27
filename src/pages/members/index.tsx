@@ -1,23 +1,19 @@
 // src/pages/members/index.tsx
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { theme } from "@/ui/theme";
 import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
 import { formatMobileNo, formatYmd } from "@/utils/format";
-import { parsePage, parseSize, PAGE_SIZE_OPTIONS } from "@/utils/pagination";
+import { PAGE_SIZE_OPTIONS } from "@/utils/pagination";
+import { useListSearchParams } from "@/hooks/useListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
 import { memberApi, type MembersListData } from "@/api/memberApi";
 
 export default function MembersPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const page = parsePage(searchParams.get("page"));
-  const size = parseSize(searchParams.get("size"));
-  const q = searchParams.get("q") ?? "";
+  const { page, size, q, updateParams } = useListSearchParams();
 
   const [input, setInput] = useState(q);
-
   const queryKey = useMemo(() => ["members", { page, size, q }], [page, size, q]);
 
   const { data, isLoading, isError, error, isFetching } = useQuery<MembersListData>({
@@ -33,21 +29,6 @@ export default function MembersPage() {
   const totalCount = meta?.totalCount ?? 0;
   const totalPages = meta?.totalPages ?? 1;
   const hasNext = meta?.hasNext ?? false;
-
-  function updateParams(next: Partial<{ page: number; size: number; q: string }>) {
-    const nextPage = next.page ?? page;
-    const nextSize = next.size ?? size;
-    const nextQ = next.q ?? q;
-
-    setSearchParams((prev) => {
-      const sp = new URLSearchParams(prev);
-      sp.set("page", String(nextPage));
-      sp.set("size", String(nextSize));
-      if (nextQ) sp.set("q", nextQ);
-      else sp.delete("q");
-      return sp;
-    });
-  }
 
   return (
     <div>
