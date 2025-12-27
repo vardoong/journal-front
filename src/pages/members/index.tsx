@@ -7,6 +7,7 @@ import { ListSearchBar } from "@/ui/list/ListSearchBar";
 import { ListPagination } from "@/ui/list/ListPagination";
 import { ListSummary } from "@/ui/list/ListSummary";
 import { ListState } from "@/ui/list/ListState";
+import { ListHeader } from "@/ui/list/ListHeader";
 import { formatMobileNo, formatYmd } from "@/utils/format";
 import { useListSearchParams } from "@/hooks/useListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
@@ -34,10 +35,11 @@ export default function MembersPage() {
 
   return (
     <div>
-      <div className={styles.headerRow}>
-        <h1 style={{ margin: 0 }}>Members</h1>
-        {isFetching && <span className={styles.refreshing}>(refreshing...)</span>}
-      </div>
+      <ListHeader
+        title="Members"
+        subtitle={`전체 회원 목록`}
+        isFetching={isFetching}
+      />
 
       <ListSearchBar
         keyword={input}

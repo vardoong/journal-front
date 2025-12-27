@@ -6,6 +6,7 @@ import { ListSearchBar } from "@/ui/list/ListSearchBar";
 import { ListPagination } from "@/ui/list/ListPagination";
 import { ListSummary } from "@/ui/list/ListSummary";
 import { ListState } from "@/ui/list/ListState";
+import { ListHeader } from "@/ui/list/ListHeader";
 import { formatYmd } from "@/utils/format";
 import { useListSearchParams } from "@/hooks/useListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
@@ -32,10 +33,7 @@ export default function NoticesPage() {
 
   return (
     <div>
-      <div className={styles.headerRow}>
-        <h1 style={{ margin: 0 }}>Notices</h1>
-        {isFetching && <span className={styles.refreshing}>(refreshing...)</span>}
-      </div>
+      <ListHeader title="Notices" isFetching={isFetching} />
 
       <ListSearchBar
         keyword={input}
