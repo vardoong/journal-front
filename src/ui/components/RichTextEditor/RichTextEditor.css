@@ -1,0 +1,123 @@
+.richTextEditorContent {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text);
+  caret-color: var(--color-accent);
+}
+
+.richTextEditorContent p {
+  margin: 0 0 8px;
+}
+
+.richTextEditorContent h1,
+.richTextEditorContent h2,
+.richTextEditorContent h3 {
+  margin: 12px 0 8px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.richTextEditorContent h1 {
+  font-size: 20px;
+}
+
+.richTextEditorContent h2 {
+  font-size: 18px;
+}
+
+.richTextEditorContent h3 {
+  font-size: 16px;
+}
+
+.richTextEditorContent ul,
+.richTextEditorContent ol {
+  margin: 4px 0 8px 20px;
+  padding: 0;
+}
+
+.richTextEditorContent li {
+  margin: 2px 0;
+}
+
+.richTextEditorContent blockquote {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--color-primary);
+  background-color: rgba(255, 255, 255, 0.03);
+  color: var(--color-text);
+}
+
+.richTextEditorContent code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 13px;
+  background-color: rgba(0, 0, 0, 0.35);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.richTextEditorContent pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 13px;
+  background-color: rgba(0, 0, 0, 0.55);
+  padding: 8px 10px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.richTextEditorContent a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.richTextEditorContent mark {
+  background-color: rgba(255, 235, 59, 0.3);
+  padding: 0 1px;
+  border-radius: 2px;
+}
+
+/* TipTap empty placeholder */
+.richTextEditorContent .is-editor-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-muted);
+  opacity: 0.7;
+}
+
+.richTextEditorContent table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+.richTextEditorContent th,
+.richTextEditorContent td {
+  border: 1px solid var(--color-inner);
+  padding: 6px 8px;
+  vertical-align: top;
+}
+
+.richTextEditorContent th {
+  font-weight: 600;
+  background-color: var(--color-surface);
+}
+
+.richTextEditorContent td {
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+/* 선택되었을 때 강조 */
+.richTextEditorContent .selectedCell {
+  outline: 2px solid var(--color-inner);
+  outline-offset: -1px;
+}
+
+.richTextEditorContent::selection,
+.richTextEditorContent *::selection {
+  background-color: rgba(0, 173, 181, 0.35); /* primary with alpha */
+}

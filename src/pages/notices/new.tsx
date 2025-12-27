@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { noticeApi } from "@/api/noticeApi";
-import { AccentButton, SecondaryButton, TextInput } from "@/ui/components";
+import { AccentButton, SecondaryButton, TextInput, RichTextEditor } from "@/ui/components";
 import { ListHeader } from "@/ui/list/ListHeader";
 import formStyles from "@/ui/layout/FormLayout.module.css";
-import { FormTextArea } from "@/ui/components/FormTextArea";
 import { ToggleSwitch } from "@/ui/components/ToggleSwitch";
 
 export default function NoticeCreatePage() {
@@ -97,7 +96,7 @@ export default function NoticeCreatePage() {
 
         <div className={formStyles.formRow}>
           <label className={formStyles.formLabel}>Content</label>
-          <FormTextArea value={content} onChange={(e) => setContent(e.target.value)} />
+          <RichTextEditor value={content} onChange={setContent} readOnly={false} />
         </div>
 
         <div className={formStyles.formRow}>

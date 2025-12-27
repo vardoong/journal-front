@@ -6,6 +6,7 @@ import { AccentButton, SecondaryButton, DangerButton } from "@/ui/components";
 import { formatYmd } from "@/utils/format";
 import formStyles from "@/ui/layout/FormLayout.module.css";
 import { DetailItem } from "@/ui/layout/DetailItem";
+import { RichTextViewer } from "@/ui/components";
 
 export default function NoticeDetailPage() {
   const navigate = useNavigate();
@@ -121,7 +122,7 @@ export default function NoticeDetailPage() {
           {(formatYmd(detail.exposureEndAt ?? undefined) ?? "-")}
         </DetailItem>
         <DetailItem label="Content">
-          <div style={{ whiteSpace: "pre-wrap" }}>{detail.content}</div>
+          <RichTextViewer className="richTextEditorContent" value={detail.content} />
         </DetailItem>
         <DetailItem label="Created">{formatYmd(detail.createdAt) ?? "-"}</DetailItem>
         <DetailItem label="Updated">{formatYmd(detail.updatedAt) ?? "-"}</DetailItem>
