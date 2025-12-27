@@ -5,6 +5,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { theme } from "@/ui/theme";
 import { ListSearchBar } from "@/ui/list/ListSearchBar";
 import { ListPagination } from "@/ui/list/ListPagination";
+import { ListSummary } from "@/ui/list/ListSummary";
+import { ListState } from "@/ui/list/ListState";
 import { formatMobileNo, formatYmd } from "@/utils/format";
 import { useListSearchParams } from "@/hooks/useListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
@@ -50,21 +52,9 @@ export default function MembersPage() {
         placeholder="검색 (email/name)"
       />
 
-      {isLoading && <div>Loading...</div>}
-
-      {isError && (
-        <div style={{ whiteSpace: "pre-wrap" }}>
-          Error: {String((error as Error)?.message ?? error)}
-          {"\n"}
-          (백엔드 응답 포맷/엔드포인트가 다르면 memberApi.getList() 구현이나 응답 타입을 맞춰줘야 함)
-        </div>
-      )}
-
-      {!isLoading && !isError && (
+      <ListState isLoading={isLoading} isError={isError} error={error}>
         <>
-          <div className={styles.summaryText}>
-            total: {totalCount} / page: {meta?.page ?? page} / pages: {totalPages}
-          </div>
+          <ListSummary totalCount={totalCount} page={meta?.page ?? page} totalPages={totalPages} />
 
           <div
             className={styles.tableWrapper}
@@ -133,7 +123,7 @@ export default function MembersPage() {
             showGoInput
           />
         </>
-      )}
+      </ListState>
     </div>
   );
 }

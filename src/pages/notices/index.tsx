@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { noticeApi, type NoticesListData } from "@/api/noticeApi";
 import { theme } from "@/ui/theme";
-import { Card } from "@/ui/components";
 import { ListSearchBar } from "@/ui/list/ListSearchBar";
 import { ListPagination } from "@/ui/list/ListPagination";
+import { ListSummary } from "@/ui/list/ListSummary";
+import { ListState } from "@/ui/list/ListState";
 import { formatYmd } from "@/utils/format";
 import { useListSearchParams } from "@/hooks/useListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
@@ -49,23 +50,9 @@ export default function NoticesPage() {
         placeholder="검색 (title)"
       />
 
-      {isLoading && <div>Loading...</div>}
-
-      {isError && (
-        <Card>
-          <div style={{ whiteSpace: "pre-wrap" }}>
-            Error: {String((error as Error)?.message ?? error)}
-            {"\n"}
-            (백엔드 엔드포인트/응답이 다르면 noticeApi.getList() 구현이나 응답 타입을 맞춰줘야 함)
-          </div>
-        </Card>
-      )}
-
-      {!isLoading && !isError && (
+      <ListState isLoading={isLoading} isError={isError} error={error}>
         <>
-          <div className={styles.summaryText}>
-            total: {meta?.totalCount ?? 0} / page: {page} / pages: {meta?.totalPages ?? 1}
-          </div>
+          <ListSummary totalCount={totalCount} page={meta?.page ?? page} totalPages={totalPages} />
 
           <div
             className={styles.tableWrapper}
@@ -126,7 +113,7 @@ export default function NoticesPage() {
             showGoInput
           />
         </>
-      )}
+      </ListState>
     </div>
   );
 }
