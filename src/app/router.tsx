@@ -4,7 +4,7 @@ import HomePage from "@/pages/home";
 import ProtectedRoute from "@/app/routes/ProtectedRoute";
 import AppLayout from "@/app/layouts/AppLayout";
 import MembersPage from "@/pages/members";
-import MemberDetailPage from "@/pages/members/MemberDetailPage";
+import MemberDetailPage from "@/pages/members/detail";
 import NoticesPage from "@/pages/notices";
 import NoticeCreatePage from "@/pages/notices/new";
 import NoticeDetailPage from "@/pages/notices/detail";

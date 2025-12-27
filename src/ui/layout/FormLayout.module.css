@@ -88,3 +88,36 @@
 .toggle input:checked + .toggleSlider:before {
   transform: translateX(20px);
 }
+
+.detailWrapper {
+  border-radius: 8px;
+  padding: 16px 20px;
+  background-color: var(--color-surface);
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  row-gap: 14px;
+  column-gap: 18px;
+}
+
+.detailLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+  padding-top: 4px;
+}
+
+.detailValue {
+  font-size: 14px;
+  color: var(--color-text);
+  word-break: break-word;
+}
+
+@media (max-width: 768px) {
+  .detailWrapper {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detailLabel {
+    padding-top: 0;
+  }
+}

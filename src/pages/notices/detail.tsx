@@ -5,6 +5,7 @@ import { ListHeader } from "@/ui/list/ListHeader";
 import { AccentButton, SecondaryButton, DangerButton } from "@/ui/components";
 import { formatYmd } from "@/utils/format";
 import formStyles from "@/ui/layout/FormLayout.module.css";
+import { DetailItem } from "@/ui/layout/DetailItem";
 
 export default function NoticeDetailPage() {
   const navigate = useNavigate();
@@ -110,49 +111,20 @@ export default function NoticeDetailPage() {
         }
       />
 
-      <div className={formStyles.formWrapper}>
-        <div className={formStyles.formRow}>
-          <label className={formStyles.formLabel}>Title</label>
-          <div>{detail.title}</div>
-        </div>
-
-        <div className={formStyles.formRow}>
-          <label className={formStyles.formLabel}>View count</label>
-          <div>{detail.viewCount}</div>
-        </div>
-
-        <div className={formStyles.formRow}>
-          <label className={formStyles.formLabel}>Pinned</label>
-          <div>{detail.pinned ? "Y" : "N"}</div>
-        </div>
-
-        <div className={formStyles.formRow}>
-          <label className={formStyles.formLabel}>Deleted</label>
-          <div>{detail.deleted ? "Y" : "N"}</div>
-        </div>
-
-        <div className={formStyles.formRow}>
-          <label className={formStyles.formLabel}>Exposure</label>
-          <div>
-            {(formatYmd(detail.exposureStartAt) ?? "-")} ~{" "}
-            {(formatYmd(detail.exposureEndAt ?? undefined) ?? "-")}
-          </div>
-        </div>
-
-        <div className={formStyles.formRow}>
-          <label className={formStyles.formLabel}>Content</label>
+      <div className={formStyles.detailWrapper}>
+        <DetailItem label="Title">{detail.title}</DetailItem>
+        <DetailItem label="View count">{detail.viewCount}</DetailItem>
+        <DetailItem label="Pinned">{detail.pinned ? "Y" : "N"}</DetailItem>
+        <DetailItem label="Deleted">{detail.deleted ? "Y" : "N"}</DetailItem>
+        <DetailItem label="Exposure">
+          {(formatYmd(detail.exposureStartAt) ?? "-")} ~{" "}
+          {(formatYmd(detail.exposureEndAt ?? undefined) ?? "-")}
+        </DetailItem>
+        <DetailItem label="Content">
           <div style={{ whiteSpace: "pre-wrap" }}>{detail.content}</div>
-        </div>
-
-        <div className={formStyles.formRow}>
-          <label className={formStyles.formLabel}>Created</label>
-          <div>{formatYmd(detail.createdAt) ?? "-"}</div>
-        </div>
-
-        <div className={formStyles.formRow}>
-          <label className={formStyles.formLabel}>Updated</label>
-          <div>{formatYmd(detail.updatedAt) ?? "-"}</div>
-        </div>
+        </DetailItem>
+        <DetailItem label="Created">{formatYmd(detail.createdAt) ?? "-"}</DetailItem>
+        <DetailItem label="Updated">{formatYmd(detail.updatedAt) ?? "-"}</DetailItem>
       </div>
     </div>
   );

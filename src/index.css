@@ -15,6 +15,14 @@
 
   /* 현재 theme 기본이 다크라 힌트도 dark */
   color-scheme: dark;
+
+  --color-bg: #222831;
+  --color-surface: #393E46;
+  --color-primary: #00ADB5;
+  --color-accent: #FF5722;
+  --color-text: #EEEEEE;
+  --color-muted: #BDBDBD;
+  --color-danger: #ff4d4f;
 }
 
 html,

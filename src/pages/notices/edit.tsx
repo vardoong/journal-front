@@ -167,7 +167,7 @@ export default function NoticeEditPage() {
   return (
     <div>
       <ListHeader
-        title="Edit Notice"
+        title={`Edit Notice #${noticeId}`}
         subtitle="공지사항 내용을 수정합니다."
         rightSlot={
           <>
