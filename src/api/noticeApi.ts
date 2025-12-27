@@ -91,7 +91,7 @@ export const noticeApi = {
       exposureEndAt?: string | null;
     },
   ) {
-    const res = await http.put(`${API.NOTICES.list}/${id}`, payload);
+    const res = await http.patch(`${API.NOTICES.list}/${id}`, payload);
     return res.data;
   },
 
