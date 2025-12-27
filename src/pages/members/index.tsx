@@ -5,14 +5,15 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { theme } from "@/ui/theme";
 import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
 import { formatMobileNo, formatYmd } from "@/utils/format";
+import { parsePage, parseSize, PAGE_SIZE_OPTIONS } from "@/utils/pagination";
 import styles from "@/ui/layout/TablePageLayout.module.css";
 import { memberApi, type MembersListData } from "@/api/memberApi";
 
 export default function MembersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const page = Math.max(1, Number(searchParams.get("page") ?? "1"));
-  const size = Number(searchParams.get("size") ?? "10");
+  const page = parsePage(searchParams.get("page"));
+  const size = parseSize(searchParams.get("size"));
   const q = searchParams.get("q") ?? "";
 
   const [input, setInput] = useState(q);
@@ -83,7 +84,7 @@ export default function MembersPage() {
           <div className={styles.sizeSelector}>
             <span className={styles.sizeLabel}>Size</span>
             <Select value={size} onChange={(e) => updateParams({ page: 1, size: Number(e.target.value) })}>
-              {[10, 20, 50, 100].map((n) => (
+              {PAGE_SIZE_OPTIONS.map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>

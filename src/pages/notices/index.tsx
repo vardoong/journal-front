@@ -5,13 +5,14 @@ import { noticeApi, type NoticesListData } from "@/api/noticeApi";
 import { theme } from "@/ui/theme";
 import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
 import { formatYmd } from "@/utils/format";
+import { parsePage, parseSize, PAGE_SIZE_OPTIONS } from "@/utils/pagination";
 import styles from "@/ui/layout/TablePageLayout.module.css";
 
 export default function NoticesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const page = Math.max(1, Number(searchParams.get("page") ?? "1"));
-  const size = Number(searchParams.get("size") ?? "20");
+  const page = parsePage(searchParams.get("page"));
+  const size = parseSize(searchParams.get("size"));
   const q = searchParams.get("q") ?? "";
 
   const [input, setInput] = useState(q);
@@ -77,7 +78,7 @@ export default function NoticesPage() {
           <div className={styles.sizeSelector}>
             <span className={styles.sizeLabel}>Size</span>
             <Select value={size} onChange={(e) => updateParams({ page: 1, size: Number(e.target.value) })}>
-              {[10, 20, 50, 100].map((n) => (
+              {PAGE_SIZE_OPTIONS.map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
