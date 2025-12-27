@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { noticeApi, type NoticesListData } from "@/api/noticeApi";
 import { theme } from "@/ui/theme";
@@ -108,7 +108,11 @@ export default function NoticesPage() {
                       style={{ borderBottom: `1px solid ${theme.colors.surface}` }}
                     >
                       <td className={styles.cellId}>{n.id}</td>
-                      <td className={styles.cellDefault}>{n.title}</td>
+                      <td className={styles.cellDefault}>
+                        <Link to={`/notices/${n.id}`} className={styles.rowLink}>
+                          {n.title}
+                        </Link>
+                      </td>
                       <td className={styles.cellDefault}>{n.pinned ? "Y" : "N"}</td>
                       <td className={styles.cellDefault}>
                         {(formatYmd(n.exposureStartAt) ?? "-")} ~ {(formatYmd(n.exposureEndAt) ?? "-")}

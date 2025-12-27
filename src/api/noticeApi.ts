@@ -15,6 +15,19 @@ export type NoticeItem = {
 
 export type NoticesListData = PageEnvelope<NoticeItem>;
 
+export type NoticeDetail = {
+  id: number;
+  title: string;
+  content: string;
+  pinned?: boolean;
+  exposureStartAt?: string;
+  exposureEndAt?: string | null;
+  viewCount?: number;
+  deleted?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
 function isNoticeItem(x: unknown): x is NoticeItem {
   if (!x || typeof x !== "object") return false;
   const o = x as Record<string, unknown>;
@@ -27,6 +40,16 @@ function isNoticesListData(x: unknown): x is NoticesListData {
   if (!Array.isArray(o.items)) return false;
   if (!isPageMeta(o.pageMeta)) return false;
   return o.items.every(isNoticeItem);
+}
+
+function isNoticeDetail(x: unknown): x is NoticeDetail {
+  if (!x || typeof x !== "object") return false;
+  const o = x as Record<string, unknown>;
+  return (
+    typeof o.id === "number" &&
+    typeof o.title === "string" &&
+    typeof o.content === "string"
+  );
 }
 
 export const noticeApi = {
@@ -42,14 +65,43 @@ export const noticeApi = {
     return unwrapApiData(res.data, isNoticesListData);
   },
 
-    async create(payload: {
+  async create(payload: {
+    title: string;
+    content: string;
+    pinned?: boolean;
+    exposureStartAt: string;
+    exposureEndAt?: string | null;
+  }) {
+    const res = await http.post(API.NOTICES.list, payload);
+    return res.data;
+  },
+
+  async get(id: number): Promise<NoticeDetail> {
+    const res = await http.get(`${API.NOTICES.list}/${id}`);
+    return unwrapApiData(res.data, isNoticeDetail);
+  },
+
+  async update(
+    id: number,
+    payload: {
       title: string;
       content: string;
       pinned?: boolean;
       exposureStartAt: string;
       exposureEndAt?: string | null;
-    }) {
-    const res = await http.post(API.NOTICES.list, payload);
+    },
+  ) {
+    const res = await http.put(`${API.NOTICES.list}/${id}`, payload);
+    return res.data;
+  },
+
+  async delete(id: number) {
+    const res = await http.delete(`${API.NOTICES.list}/${id}`);
+    return res.data;
+  },
+
+  async restore(id: number) {
+    const res = await http.post(`${API.NOTICES.list}/${id}/restore`);
     return res.data;
   },
 };

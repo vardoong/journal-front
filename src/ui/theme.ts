@@ -7,6 +7,8 @@ export const theme = {
     accent: "#FF5722",
     text: "#EEEEEE",
     muted: "#BDBDBD",
+
+    danger: "#ff4d4f",
   },
 } as const;
 
