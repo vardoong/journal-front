@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { noticeApi, type NoticesListData } from "@/api/noticeApi";
 import { theme } from "@/ui/theme";
-import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
+import { Card } from "@/ui/components";
+import { ListSearchBar } from "@/ui/list/ListSearchBar";
+import { ListPagination } from "@/ui/list/ListPagination";
 import { formatYmd } from "@/utils/format";
-import { PAGE_SIZE_OPTIONS } from "@/utils/pagination";
 import { useListSearchParams } from "@/hooks/useListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
 
@@ -24,6 +25,10 @@ export default function NoticesPage() {
   const items = data?.items ?? [];
   const meta = data?.pageMeta;
 
+  const totalCount = meta?.totalCount ?? 0;
+  const totalPages = meta?.totalPages ?? 1;
+  const hasNext = meta?.hasNext ?? false;
+
   return (
     <div>
       <div className={styles.headerRow}>
@@ -31,43 +36,18 @@ export default function NoticesPage() {
         {isFetching && <span className={styles.refreshing}>(refreshing...)</span>}
       </div>
 
-      <Card className={styles.searchCard}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            updateParams({ page: 1, q: input.trim() });
-          }}
-          className={styles.searchForm}
-        >
-          <TextInput
-            placeholder="검색 (title)"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            className={styles.searchInput}
-          />
-          <PrimaryButton type="submit">Search</PrimaryButton>
-          <SecondaryButton
-            type="button"
-            onClick={() => {
-              setInput("");
-              updateParams({ page: 1, q: "" });
-            }}
-          >
-            Clear
-          </SecondaryButton>
-
-          <div className={styles.sizeSelector}>
-            <span className={styles.sizeLabel}>Size</span>
-            <Select value={size} onChange={(e) => updateParams({ page: 1, size: Number(e.target.value) })}>
-              {PAGE_SIZE_OPTIONS.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </form>
-      </Card>
+      <ListSearchBar
+        keyword={input}
+        onKeywordChange={setInput}
+        onSubmit={() => updateParams({ page: 1, q: input.trim() })}
+        onClear={() => {
+          setInput("");
+          updateParams({ page: 1, q: "" });
+        }}
+        size={size}
+        onSizeChange={(nextSize) => updateParams({ page: 1, size: nextSize })}
+        placeholder="검색 (title)"
+      />
 
       {isLoading && <div>Loading...</div>}
 
@@ -138,14 +118,13 @@ export default function NoticesPage() {
             </table>
           </div>
 
-          <div className={styles.pagination}>
-            <SecondaryButton type="button" disabled={page <= 1} onClick={() => updateParams({ page: page - 1 })}>
-              Prev
-            </SecondaryButton>
-            <PrimaryButton type="button" disabled={!meta?.hasNext} onClick={() => updateParams({ page: page + 1 })}>
-              Next
-            </PrimaryButton>
-          </div>
+          <ListPagination
+            page={page}
+            totalPages={totalPages}
+            hasNext={hasNext}
+            onChangePage={(nextPage) => updateParams({ page: nextPage })}
+            showGoInput
+          />
         </>
       )}
     </div>

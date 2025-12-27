@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { theme } from "@/ui/theme";
-import { Card, PrimaryButton, SecondaryButton, Select, TextInput } from "@/ui/components";
+import { ListSearchBar } from "@/ui/list/ListSearchBar";
+import { ListPagination } from "@/ui/list/ListPagination";
 import { formatMobileNo, formatYmd } from "@/utils/format";
-import { PAGE_SIZE_OPTIONS } from "@/utils/pagination";
 import { useListSearchParams } from "@/hooks/useListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
 import { memberApi, type MembersListData } from "@/api/memberApi";
@@ -37,43 +37,18 @@ export default function MembersPage() {
         {isFetching && <span className={styles.refreshing}>(refreshing...)</span>}
       </div>
 
-      <Card className={styles.searchCard}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            updateParams({ page: 1, q: input.trim() });
-          }}
-          className={styles.searchForm}
-        >
-          <TextInput
-            placeholder="검색 (email/name)"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            className={styles.searchInput}
-          />
-          <PrimaryButton type="submit">Search</PrimaryButton>
-          <SecondaryButton
-            type="button"
-            onClick={() => {
-              setInput("");
-              updateParams({ page: 1, q: "" });
-            }}
-          >
-            Clear
-          </SecondaryButton>
-
-          <div className={styles.sizeSelector}>
-            <span className={styles.sizeLabel}>Size</span>
-            <Select value={size} onChange={(e) => updateParams({ page: 1, size: Number(e.target.value) })}>
-              {PAGE_SIZE_OPTIONS.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </form>
-      </Card>
+      <ListSearchBar
+        keyword={input}
+        onKeywordChange={setInput}
+        onSubmit={() => updateParams({ page: 1, q: input.trim() })}
+        onClear={() => {
+          setInput("");
+          updateParams({ page: 1, q: "" });
+        }}
+        size={size}
+        onSizeChange={(nextSize) => updateParams({ page: 1, size: nextSize })}
+        placeholder="검색 (email/name)"
+      />
 
       {isLoading && <div>Loading...</div>}
 
@@ -150,32 +125,13 @@ export default function MembersPage() {
             </table>
           </div>
 
-          <div className={styles.pagination}>
-            <SecondaryButton type="button" disabled={page <= 1} onClick={() => updateParams({ page: page - 1 })}>
-              Prev
-            </SecondaryButton>
-            <PrimaryButton type="button" disabled={!hasNext} onClick={() => updateParams({ page: page + 1 })}>
-              Next
-            </PrimaryButton>
-
-            <div className={styles.goInputWrapper}>
-              <span className={styles.goLabel}>Go</span>
-              <TextInput
-                type="number"
-                min={1}
-                max={totalPages}
-                defaultValue={page}
-                onKeyDown={(e) => {
-                  if (e.key !== "Enter") return;
-                  const v = Number((e.target as HTMLInputElement).value);
-                  if (!Number.isFinite(v)) return;
-                  updateParams({ page: Math.min(Math.max(v, 1), totalPages) });
-                }}
-                className={styles.goInput}
-              />
-              <span className={styles.enterHint}>(enter)</span>
-            </div>
-          </div>
+          <ListPagination
+            page={page}
+            totalPages={totalPages}
+            hasNext={hasNext}
+            onChangePage={(nextPage) => updateParams({ page: nextPage })}
+            showGoInput
+          />
         </>
       )}
     </div>

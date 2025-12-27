@@ -25,11 +25,23 @@
   width: 280px;
 }
 
+/* 컨테이너: 오른쪽 정렬 + 가로 배치 */
 .sizeSelector {
   margin-left: auto;
   display: flex;
   gap: 6px;
   align-items: center;
+}
+
+/* 실제 select 모양 */
+.sizeSelect {
+  height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #29a3b5;
+  background-color: transparent;
+  color: inherit;
+  font-size: 14px;
 }
 
 .sizeLabel {
