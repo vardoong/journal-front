@@ -9,12 +9,12 @@ import { ListSummary } from "@/ui/list/ListSummary";
 import { ListState } from "@/ui/list/ListState";
 import { ListHeader } from "@/ui/list/ListHeader";
 import { formatMobileNo, formatYmd } from "@/utils/format";
-import { useListSearchParams } from "@/hooks/useListSearchParams";
+import { useMemberListSearchParams } from "@/pages/members/useMemberListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
 import { memberApi, type MembersListData } from "@/api/memberApi";
 
 export default function MembersPage() {
-  const { page, size, q, updateParams } = useListSearchParams();
+  const { page, size, q, updateParams } = useMemberListSearchParams();
 
   const [input, setInput] = useState(q);
   const queryKey = useMemo(() => ["members", { page, size, q }], [page, size, q]);

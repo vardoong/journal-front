@@ -29,6 +29,18 @@ export type NoticeDetail = {
   updatedAt?: string;
 };
 
+export type NoticeListParams = {
+  page: number;
+  size: number;
+  q?: string;
+  pinned?: "Y" | "N";
+  deleted?: "Y" | "N";
+  exposureStartFrom?: string;
+  exposureStartTo?: string;
+  exposureEndFrom?: string;
+  exposureEndTo?: string;
+};
+
 function isNoticeItem(x: unknown): x is NoticeItem {
   if (!x || typeof x !== "object") return false;
   const o = x as Record<string, unknown>;
@@ -54,12 +66,18 @@ function isNoticeDetail(x: unknown): x is NoticeDetail {
 }
 
 export const noticeApi = {
-  async getList(params: { page: number; size: number; q?: string }): Promise<NoticesListData> {
+  async getList(params: NoticeListParams): Promise<NoticesListData> {
     const res = await http.get(API.NOTICES.list, {
       params: {
         page: params.page,
         size: params.size,
         q: params.q || undefined,
+        pinned: params.pinned,
+        deleted: params.deleted,
+        exposureStartFrom: params.exposureStartFrom,
+        exposureStartTo: params.exposureStartTo,
+        exposureEndFrom: params.exposureEndFrom,
+        exposureEndTo: params.exposureEndTo,
       },
     });
 

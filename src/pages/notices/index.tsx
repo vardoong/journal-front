@@ -10,24 +10,71 @@ import { ListSummary } from "@/ui/list/ListSummary";
 import { ListState } from "@/ui/list/ListState";
 import { ListHeader } from "@/ui/list/ListHeader";
 import { formatYmd } from "@/utils/format";
-import { useListSearchParams } from "@/hooks/useListSearchParams";
+import { useNoticeListSearchParams } from "@/pages/notices/useNoticeListSearchParams";
 import styles from "@/ui/layout/TablePageLayout.module.css";
+import filterStyles from "@/ui/filter/FilterBox.module.css";
+import { FilterSelect } from "@/ui/filter/FilterSelect";
+import { DatePeriodFilter, type DatePeriodChange } from "@/ui/filter/DatePeriodFilter";
 
 export default function NoticesPage() {
   const navigate = useNavigate();
 
-  const handleCreate = () => {
+  const {
+    page,
+    size,
+    q,
+    pinned,
+    deleted,
+    exposureStartFrom,
+    exposureStartTo,
+    exposureEndFrom,
+    exposureEndTo,
+    updateParams,
+  } = useNoticeListSearchParams();
+
+    const handleCreate = () => {
     navigate("/notices/new");
   };
 
-  const { page, size, q, updateParams } = useListSearchParams();
+  const handleExposureStartChange = (next: DatePeriodChange) => {
+    updateParams({
+      page: 1,
+      exposureStartFrom: next.from,
+      exposureStartTo: next.to,
+    });
+  };
+
+  const handleExposureEndChange = (next: DatePeriodChange) => {
+    updateParams({
+      page: 1,
+      exposureEndFrom: next.from,
+      exposureEndTo: next.to,
+    });
+  };
 
   const [input, setInput] = useState(q);
-  const queryKey = useMemo(() => ["notices", { page, size, q }], [page, size, q]);
+  const queryKey = useMemo(
+    () => [
+      "notices",
+      { page, size, q, pinned, deleted, exposureStartFrom, exposureStartTo, exposureEndFrom, exposureEndTo },
+    ],
+    [page, size, q, pinned, deleted, exposureStartFrom, exposureStartTo, exposureEndFrom, exposureEndTo],
+  );
 
   const { data, isLoading, isError, error, isFetching } = useQuery<NoticesListData>({
     queryKey,
-    queryFn: () => noticeApi.getList({ page, size, q }),
+    queryFn: () =>
+      noticeApi.getList({
+        page,
+        size,
+        q,
+        pinned,
+        deleted,
+        exposureStartFrom,
+        exposureStartTo,
+        exposureEndFrom,
+        exposureEndTo,
+      }),
     placeholderData: keepPreviousData,
     staleTime: 10_000,
   });
@@ -66,6 +113,64 @@ export default function NoticesPage() {
         onSizeChange={(nextSize) => updateParams({ page: 1, size: nextSize })}
         placeholder="검색 (title)"
       />
+
+      <div className={filterStyles.wrapper}>
+        <FilterSelect
+          label="Pinned"
+          value={pinned ?? ""}
+          onChange={(next) =>
+            updateParams({
+              page: 1,
+              pinned: next === "" ? undefined : (next as "Y" | "N"),
+            })
+          }
+        />
+
+        <FilterSelect
+          label="Deleted"
+          value={deleted ?? ""}
+          onChange={(next) =>
+            updateParams({
+              page: 1,
+              deleted: next === "" ? undefined : (next as "Y" | "N"),
+            })
+          }
+        />
+
+        <DatePeriodFilter
+          fromLabel="Exposure Start From"
+          toLabel="Exposure Start To"
+          from={exposureStartFrom}
+          to={exposureStartTo}
+          onChange={handleExposureStartChange}
+        />
+
+        <DatePeriodFilter
+          fromLabel="Exposure End From"
+          toLabel="Exposure End To"
+          from={exposureEndFrom}
+          to={exposureEndTo}
+          onChange={handleExposureEndChange}
+        />
+
+        <button
+          type="button"
+          className={filterStyles.resetButton}
+          onClick={() =>
+            updateParams({
+              page: 1,
+              pinned: undefined,
+              deleted: undefined,
+              exposureStartFrom: undefined,
+              exposureStartTo: undefined,
+              exposureEndFrom: undefined,
+              exposureEndTo: undefined,
+            })
+          }
+        >
+          Filter Reset
+        </button>
+      </div>
 
       <ListState isLoading={isLoading} isError={isError} error={error}>
         <>
