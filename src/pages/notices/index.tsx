@@ -91,6 +91,7 @@ export default function NoticesPage() {
                   <th className={styles.cellDefault}>Title</th>
                   <th className={styles.cellDefault}>Pinned</th>
                   <th className={styles.cellDefault}>Exposure</th>
+                  <th className={styles.cellDefault}>Deleted</th>
                   <th className={styles.cellDefault}>Views</th>
                   <th className={styles.cellCreated}>Created</th>
                 </tr>
@@ -98,7 +99,7 @@ export default function NoticesPage() {
               <tbody>
                 {items.length === 0 ? (
                   <tr className={styles.emptyRow}>
-                    <td colSpan={6}>No data</td>
+                    <td colSpan={7}>No data</td>
                   </tr>
                 ) : (
                   items.map((n) => (
@@ -117,6 +118,7 @@ export default function NoticesPage() {
                       <td className={styles.cellDefault}>
                         {(formatYmd(n.exposureStartAt) ?? "-")} ~ {(formatYmd(n.exposureEndAt) ?? "")}
                       </td>
+                      <td className={styles.cellDefault}>{n.deleted ? "Y" : "N"}</td>
                       <td className={styles.cellDefault}>{n.viewCount ?? "-"}</td>
                       <td className={styles.cellDefault}>{formatYmd(n.createdAt) ?? "-"}</td>
                     </tr>

@@ -5,10 +5,12 @@ import { AccentButton, SecondaryButton, TextInput, RichTextEditor } from "@/ui/c
 import { ListHeader } from "@/ui/list/ListHeader";
 import formStyles from "@/ui/layout/FormLayout.module.css";
 import { ToggleSwitch } from "@/ui/components/ToggleSwitch";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function NoticeEditPage() {
   const navigate = useNavigate();
   const { noticeId } = useParams<{ noticeId: string }>();
+  const queryClient = useQueryClient();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -103,7 +105,6 @@ export default function NoticeEditPage() {
 
     try {
       setSubmitting(true);
-
       await noticeApi.update(id, {
         title,
         content,
@@ -111,6 +112,9 @@ export default function NoticeEditPage() {
         exposureStartAt,
         exposureEndAt: exposureEndAt ?? null,
       });
+
+      // 리스트 캐시 초기화해서 바로 반영되도록
+      queryClient.invalidateQueries({ queryKey: ["notices"] });
 
       alert("Updated 🎉");
       navigate("/notices");
@@ -130,6 +134,11 @@ export default function NoticeEditPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleClearExposureEnd = () => {
+    setExposureEndDate("");
+    setExposureEndTime("");
   };
 
   if (loading) {
@@ -193,6 +202,9 @@ export default function NoticeEditPage() {
               value={exposureEndTime}
               onChange={(e) => setExposureEndTime(e.target.value)}
             />
+            <SecondaryButton type="button" onClick={handleClearExposureEnd}>
+              Clear
+            </SecondaryButton>
           </div>
         </div>
 

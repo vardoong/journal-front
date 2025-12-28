@@ -10,6 +10,7 @@ export type NoticeItem = {
   viewCount?: number;
   exposureStartAt?: string;
   exposureEndAt?: string;
+  deleted?: boolean;
   createdAt?: string;
 };
 

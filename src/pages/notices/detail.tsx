@@ -24,7 +24,7 @@ export default function NoticeDetailPage() {
       await noticeApi.delete(detail.id);
       alert("삭제되었습니다.");
       // refresh detail
-      setDetail({ ...detail, deleted: false });
+      setDetail({ ...detail, deleted: true });
     } catch (e) {
       console.error(e);
       alert("삭제 중 오류가 발생했습니다.");
@@ -114,7 +114,7 @@ export default function NoticeDetailPage() {
 
       <div className={formStyles.detailWrapper}>
         <DetailItem label="Title">{detail.title}</DetailItem>
-        <DetailItem label="View count">{detail.viewCount}</DetailItem>
+        <DetailItem label="Views">{detail.viewCount}</DetailItem>
         <DetailItem label="Pinned">{detail.pinned ? "Y" : "N"}</DetailItem>
         <DetailItem label="Deleted">{detail.deleted ? "Y" : "N"}</DetailItem>
         <DetailItem label="Exposure">
