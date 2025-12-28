@@ -115,7 +115,7 @@ export default function NoticesPage() {
                       </td>
                       <td className={styles.cellDefault}>{n.pinned ? "Y" : "N"}</td>
                       <td className={styles.cellDefault}>
-                        {(formatYmd(n.exposureStartAt) ?? "-")} ~ {(formatYmd(n.exposureEndAt) ?? "-")}
+                        {(formatYmd(n.exposureStartAt) ?? "-")} ~ {(formatYmd(n.exposureEndAt) ?? "")}
                       </td>
                       <td className={styles.cellDefault}>{n.viewCount ?? "-"}</td>
                       <td className={styles.cellDefault}>{formatYmd(n.createdAt) ?? "-"}</td>

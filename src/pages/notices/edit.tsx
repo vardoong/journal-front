@@ -1,26 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { noticeApi } from "@/api/noticeApi";
-import { AccentButton, SecondaryButton, TextInput } from "@/ui/components";
+import { AccentButton, SecondaryButton, TextInput, RichTextEditor } from "@/ui/components";
 import { ListHeader } from "@/ui/list/ListHeader";
 import formStyles from "@/ui/layout/FormLayout.module.css";
-import { FormTextArea } from "@/ui/components/FormTextArea";
 import { ToggleSwitch } from "@/ui/components/ToggleSwitch";
-
-type NoticeFormField =
-  | "title"
-  | "content"
-  | "exposureStartAt"
-  | "exposureEndAt"
-  | "pinned";
-
-type ApiFieldError = { field?: string; message?: string };
-type ApiErrorData = {
-  code?: string;
-  message?: string;
-  fieldErrors?: ApiFieldError[];
-};
-type ApiError = { response?: { data?: ApiErrorData } };
 
 export default function NoticeEditPage() {
   const navigate = useNavigate();
@@ -37,9 +21,6 @@ export default function NoticeEditPage() {
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<
-    Partial<Record<NoticeFormField, string>>
-  >({});
 
   const buildInstant = (date: string, time: string) => {
     if (!date) return undefined;
@@ -122,7 +103,6 @@ export default function NoticeEditPage() {
 
     try {
       setSubmitting(true);
-      setFieldErrors({});
 
       await noticeApi.update(id, {
         title,
@@ -135,20 +115,12 @@ export default function NoticeEditPage() {
       alert("Updated 🎉");
       navigate("/notices");
     } catch (e) {
+      type ApiErrorData = { code?: string; message?: string };
+      type ApiError = { response?: { data?: ApiErrorData } };
       const err = e as ApiError;
       const data = err.response?.data;
       const code = data?.code;
       const message = data?.message;
-
-      const nextFieldErrors: Partial<Record<NoticeFormField, string>> = {};
-      data?.fieldErrors?.forEach((fe) => {
-        const key = fe.field as NoticeFormField | undefined;
-        if (!key) return;
-        if (fe.message) {
-          nextFieldErrors[key] = fe.message;
-        }
-      });
-      setFieldErrors(nextFieldErrors);
 
       if (code || message) {
         alert(`Error ${code ?? ""}\n${message ?? ""}`);
@@ -185,20 +157,11 @@ export default function NoticeEditPage() {
         <div className={formStyles.formRow}>
           <label className={formStyles.formLabel}>Title</label>
           <TextInput value={title} onChange={(e) => setTitle(e.target.value)} />
-          {fieldErrors.title && (
-            <p className={formStyles.fieldError}>{fieldErrors.title}</p>
-          )}
         </div>
 
         <div className={formStyles.formRow}>
           <label className={formStyles.formLabel}>Content</label>
-          <FormTextArea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          />
-          {fieldErrors.content && (
-            <p className={formStyles.fieldError}>{fieldErrors.content}</p>
-          )}
+          <RichTextEditor value={content} onChange={setContent} readOnly={false} />
         </div>
 
         <div className={formStyles.formRow}>
@@ -215,9 +178,6 @@ export default function NoticeEditPage() {
               onChange={(e) => setExposureStartTime(e.target.value)}
             />
           </div>
-          {fieldErrors.exposureStartAt && (
-            <p className={formStyles.fieldError}>{fieldErrors.exposureStartAt}</p>
-          )}
         </div>
 
         <div className={formStyles.formRow}>
@@ -234,9 +194,6 @@ export default function NoticeEditPage() {
               onChange={(e) => setExposureEndTime(e.target.value)}
             />
           </div>
-          {fieldErrors.exposureEndAt && (
-            <p className={formStyles.fieldError}>{fieldErrors.exposureEndAt}</p>
-          )}
         </div>
 
         <div className={formStyles.formRow}>
@@ -244,9 +201,6 @@ export default function NoticeEditPage() {
           <div className={formStyles.toggleWrap}>
             <ToggleSwitch checked={pinned} onChange={setPinned} />
           </div>
-          {fieldErrors.pinned && (
-            <p className={formStyles.fieldError}>{fieldErrors.pinned}</p>
-          )}
         </div>
       </div>
     </div>

@@ -119,7 +119,7 @@ export default function NoticeDetailPage() {
         <DetailItem label="Deleted">{detail.deleted ? "Y" : "N"}</DetailItem>
         <DetailItem label="Exposure">
           {(formatYmd(detail.exposureStartAt) ?? "-")} ~{" "}
-          {(formatYmd(detail.exposureEndAt ?? undefined) ?? "-")}
+          {(formatYmd(detail.exposureEndAt ?? undefined) ?? "")}
         </DetailItem>
         <DetailItem label="Content">
           <RichTextViewer className="richTextEditorContent" value={detail.content} />
