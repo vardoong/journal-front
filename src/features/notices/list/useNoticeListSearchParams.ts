@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { parsePage, parseSize } from "@/utils/pagination";
 
-type NoticeListSearchState = {
+export type NoticeListSearchState = {
   page: number;
   size: number;
   q: string;
