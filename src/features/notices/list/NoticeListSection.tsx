@@ -2,15 +2,18 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { theme } from "@/ui/theme";
 import { AccentButton } from "@/ui/components";
-import { ListSearchBar } from "@/ui/list/ListSearchBar";
-import { ListPagination } from "@/ui/list/ListPagination";
-import { ListSummary } from "@/ui/list/ListSummary";
-import { ListState } from "@/ui/list/ListState";
-import { ListHeader } from "@/ui/list/ListHeader";
+import {
+  ListSearchBar,
+  ListPagination,
+  ListSummary,
+  ListState,
+  ListHeader,
+} from "@/ui/list";
 import { formatYmd } from "@/utils/format";
 import styles from "@/ui/layout/TablePageLayout.module.css";
 import filterStyles from "@/ui/filter/FilterBox.module.css";
 import { FilterSelect } from "@/ui/filter/FilterSelect";
+import { FilterResetButton } from "@/ui/filter/FilterResetButton";
 import {
   DatePeriodFilter,
   type DatePeriodChange,
@@ -108,7 +111,7 @@ export function NoticeListSection() {
           onChange={(next) =>
             updateParams({
               page: 1,
-              pinned: next === "" ? undefined : (next as "Y" | "N"),
+              pinned: next === "" ? undefined : (next as boolean),
             })
           }
         />
@@ -119,7 +122,7 @@ export function NoticeListSection() {
           onChange={(next) =>
             updateParams({
               page: 1,
-              deleted: next === "" ? undefined : (next as "Y" | "N"),
+              deleted: next === "" ? undefined : (next as boolean),
             })
           }
         />
@@ -140,9 +143,7 @@ export function NoticeListSection() {
           onChange={handleExposureEndChange}
         />
 
-        <button
-          type="button"
-          className={filterStyles.resetButton}
+        <FilterResetButton
           onClick={() =>
             updateParams({
               page: 1,
@@ -154,9 +155,7 @@ export function NoticeListSection() {
               exposureEndTo: undefined,
             })
           }
-        >
-          Filter Reset
-        </button>
+        />
       </div>
 
       <ListState isLoading={isLoading} isError={isError} error={error}>

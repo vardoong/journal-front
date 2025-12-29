@@ -5,8 +5,8 @@ export type NoticeListSearchState = {
   page: number;
   size: number;
   q: string;
-  pinned?: "Y" | "N";
-  deleted?: "Y" | "N";
+  pinned?: boolean;
+  deleted?: boolean;
   exposureStartFrom?: string;
   exposureStartTo?: string;
   exposureEndFrom?: string;
@@ -22,8 +22,14 @@ export function useNoticeListSearchParams(): NoticeListSearchState & {
   const size = parseSize(searchParams.get("size"));
   const q = searchParams.get("q") ?? "";
 
-  const pinned = (searchParams.get("pinned") as "Y" | "N" | null) ?? undefined;
-  const deleted = (searchParams.get("deleted") as "Y" | "N" | null) ?? undefined;
+  const pinnedParam = searchParams.get("pinned");
+  const pinned =
+    pinnedParam === null ? undefined : pinnedParam === "true";
+
+  const deletedParam = searchParams.get("deleted");
+  const deleted =
+    deletedParam === null ? undefined : deletedParam === "true";
+
   const exposureStartFrom = searchParams.get("exposureStartFrom") ?? undefined;
   const exposureStartTo = searchParams.get("exposureStartTo") ?? undefined;
   const exposureEndFrom = searchParams.get("exposureEndFrom") ?? undefined;
@@ -42,11 +48,21 @@ export function useNoticeListSearchParams(): NoticeListSearchState & {
       if (nextQ) sp.set("q", nextQ);
       else sp.delete("q");
 
-      if (next.pinned !== undefined) sp.set("pinned", next.pinned);
-      else sp.delete("pinned");
+      if ("pinned" in next) {
+        if (typeof next.pinned === "boolean") {
+          sp.set("pinned", String(next.pinned));
+        } else {
+          sp.delete("pinned");
+        }
+      }
 
-      if (next.deleted !== undefined) sp.set("deleted", next.deleted);
-      else sp.delete("deleted");
+      if ("deleted" in next) {
+        if (typeof next.deleted === "boolean") {
+          sp.set("deleted", String(next.deleted));
+        } else {
+          sp.delete("deleted");
+        }
+      }
 
       if ("exposureStartFrom" in next) {
         if (next.exposureStartFrom) {

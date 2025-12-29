@@ -33,8 +33,8 @@ export type NoticeListParams = {
   page: number;
   size: number;
   q?: string;
-  pinned?: "Y" | "N";
-  deleted?: "Y" | "N";
+  pinned?: boolean;
+  deleted?: boolean;
   exposureStartFrom?: string;
   exposureStartTo?: string;
   exposureEndFrom?: string;
