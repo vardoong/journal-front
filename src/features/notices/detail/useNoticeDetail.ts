@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { noticeApi, type NoticeDetail } from "@/api/noticeApi";
 
 type UseNoticeDetailOptions = {
@@ -11,6 +11,17 @@ export function useNoticeDetail({ id, onNotFound, onError }: UseNoticeDetailOpti
   const [detail, setDetail] = useState<NoticeDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const onErrorRef = useRef<(() => void) | undefined>(onError);
+  const onNotFoundRef = useRef<(() => void) | undefined>(onNotFound);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
+
+  useEffect(() => {
+    onNotFoundRef.current = onNotFound;
+  }, [onNotFound]);
+
   useEffect(() => {
     (async () => {
       try {
@@ -19,16 +30,16 @@ export function useNoticeDetail({ id, onNotFound, onError }: UseNoticeDetailOpti
         setDetail(data);
       } catch (e) {
         console.error(e);
-        if (onNotFound) {
-          onNotFound();
+        if (onNotFoundRef.current) {
+          onNotFoundRef.current();
         } else {
-          onError?.();
+          onErrorRef.current?.();
         }
       } finally {
         setLoading(false);
       }
     })();
-  }, [id, onError, onNotFound]);
+  }, [id]);
 
   const deleteNotice = async () => {
     if (!detail) return;
